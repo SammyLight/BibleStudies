@@ -18,7 +18,8 @@ var alternateStoryLineEditorButtons = document.getElementById('alternateStoryLin
 var storyLineTableTitleHeader = document.getElementById('storyLineTableTitleHeader');
 
 var storyLineTableTHead = storyLineTable.querySelector('thead');
-var storyLineTHeadRowz = storyLineTableTHead.getElementsByTagName('tr');
+var storyLineTHeadRowz = storyLineTableTHead.querySelectorAll('tr');
+var rowNameTime = storyLineTable.querySelectorAll(`[rowname="time"]`);
 
 var timePeriodMenu = document.getElementById('timePeriodMenu');
 var onPageLoadTimeMenuWidth;
@@ -35,6 +36,8 @@ var deletButtonColorTimeOut;
 var clickedDIVColorTimeOut;
 var initialColor;
 var connectAccording2RowNames = 0;
+var connectOnlyConnect2andConnect4rm = 0;
+var customConnectionsOnly = 0;
 
 var TypeOfHtmlHeader = 'H4';
 var celldeselect;
@@ -75,7 +78,6 @@ function toggleAllMasterNavBtnz() {
 	connectAllDraggableDivsWithSVGLines();
 }
 
-
 /*HOW TO CONNECT THE DIVS******************************/
 /******************************************************/
 function howShouldDivsBeConnected(x) {
@@ -94,15 +96,38 @@ function howShouldDivsBeConnected(x) {
 
 	if (goAhead == 1) {
 		if (connectByTimelines.checked == true) {
+
+			if (customConnectionsOnly == 0) {
+				customConnectionsOnly = 1;
+			} else if (customConnectionsOnly == 1) {
+				customConnectionsOnly = 0;
+			}
+			
+			connectOnlyConnect2andConnect4rm = 0;
 			connectAccording2RowNames = 0;
 			connectByTimelines.checked = false;
 			connectAllDraggableDivsWithSVGLines();
 			x.style.backgroundColor = '';
+			x.title = 'Connect Actors Across TimeLines';
+			
 		} else if (connectByTimelines.checked == false) {
-			connectAccording2RowNames = 1;
-			connectByTimelines.checked = true;
-			connectAllDraggableDivsWithSVGLines();
-			x.style.backgroundColor = 'pink';
+			
+			if (customConnectionsOnly == 0) {
+				connectOnlyConnect2andConnect4rm = 0;
+				connectAccording2RowNames = 1;
+				connectByTimelines.checked = true;
+				connectAllDraggableDivsWithSVGLines();
+				x.style.backgroundColor = 'pink';
+				x.title = "Connect Only Within RowNames"
+				
+			} else if (customConnectionsOnly == 1) {
+				connectOnlyConnect2andConnect4rm = 1;
+				connectAccording2RowNames = 0;
+				connectByTimelines.checked = true;
+				connectAllDraggableDivsWithSVGLines();
+				x.style.backgroundColor = 'yellow';
+				x.title = "Only Custom Connections"
+			}
 		}
 	}
 }
@@ -804,7 +829,7 @@ function selectCells(dbtn) {
 			cells[i].onclick = function () {
 
 				if ((!this.classList.contains('selected')) && ((dbtn.style.background == active) || (makeCellsSelectable4MergeSplit == 1)) && (this.rowSpan == 1)) {
-					console.log('SELECT-CELL');
+					
 					this.style.backgroundColor = 'pink';
 					this.classList.add('selected')
 					var cspan = this.colSpan;
@@ -965,6 +990,9 @@ function createRowAbove() {
 		if (clonedRowTds[i].classList.contains('dragOverELAdded')) {
 			clonedRowTds[i].classList.remove('dragOverELAdded');
 		}
+		if (clonedRowTds[i].hasAttribute('detailindex')) {
+			clonedRowTds[i].removeAttribute('detailindex');
+		}
 	}
 	/*****************************************/
 	newIrow = (newIrow || aboveRow) + 1;
@@ -999,6 +1027,9 @@ function createRowBelow() {
 		clonedRowTds[i].innerHTML = '';
 		if (clonedRowTds[i].classList.contains('dragOverELAdded')) {
 			clonedRowTds[i].classList.remove('dragOverELAdded');
+		}
+		if (clonedRowTds[i].hasAttribute('detailindex')) {
+			clonedRowTds[i].removeAttribute('detailindex');
 		}
 	}
 	/*****************************************/
@@ -1152,13 +1183,10 @@ function modifyColumn(what2do) {
 		trueIndexLower = trueIndexUpper - colSpanOfClickedCell + 1;
 	}
 	var colClass2query = 'col-' + (trueIndexUpper + 1);
-	console.log(trueIndexUpper);
-	console.log(colClass2query);
 	var lessThanColClass2query = 'col-' + (trueIndexUpper);
 	var greaterThanColClass2query = 'col-' + (trueIndexUpper + 2);
 
 	var colClass2query_lower = 'col-' + (trueIndexLower + 1);
-	console.log(colClass2query_lower);
 	var lessThanColClass2query_lower = 'col-' + (trueIndexLower);
 	var greaterThanColClass2query_lower = 'col-' + (trueIndexLower + 2);
 	//in each row, add cell before cell with the class of colClass2query
@@ -2406,7 +2434,7 @@ function createDivMenu(dClass) {
 				connectAllDraggableDivsWithSVGLines();
 			}
 		} else if (shouldISoloDiv == 1) {
-			console.log(previouslyChecked);
+			
 			if (previouslyChecked != null) {
 				previouslyChecked.checked = false;
 			}
@@ -2476,6 +2504,8 @@ var timeMenuArray = [];
 var col_x_CellHeader;
 
 function createTimeMenu(ROWorCOL) {
+	
+	rowNameTime = storyLineTable.querySelectorAll(`[rowname="time"]`);
 
 	/*ARRANGE THE TIMES BY COLUMN*/
 	if (ROWorCOL == "COL") {
@@ -2524,7 +2554,8 @@ function createTimeMenu(ROWorCOL) {
 		cellColClassesArray = [];
 		removeAllChildNodesOf(timeMenuListDiv);
 		//GO THROUGH EACH ROW ONE AFTER ANOTHER
-		for (i = 0; i < storyLineTHeadRowz.length; i++) {
+//		for (i = 0; i < storyLineTHeadRowz.length; i++) {
+		for (i = 0; i < rows.length; i++) {
 			//CREATE <LI> FOR EACH ROW
 			/*var elmLI_1 = document.createElement('LI');
 			elmLI_1.innerHTML = "Row " + (i + 1);*/
@@ -2532,8 +2563,8 @@ function createTimeMenu(ROWorCOL) {
 			var elmUL = document.createElement('OL');
 
 			//CHECK EACH CELL IN THE ROW
-			var cellsInTheadRow = storyLineTHeadRowz[i].cells;
-
+//			var cellsInTheadRow = storyLineTHeadRowz[i].cells;
+			var cellsInTheadRow = rows[i].cells;
 			for (j = 0; j < cellsInTheadRow.length; j++) {
 				col_x_CellHeader = cellsInTheadRow[j].querySelector(TypeOfHtmlHeader);
 
@@ -2571,7 +2602,8 @@ function createTimeMenu(ROWorCOL) {
 
 						var targetRowI = this.getAttribute('targetRowIndex');
 						var targetCellI = this.getAttribute('targetCellIndex');
-						var targetedTD = storyLineTableTHead.rows[targetRowI].cells[targetCellI];
+//						var targetedTD = storyLineTableTHead.rows[targetRowI].cells[targetCellI];
+						var targetedTD = storyLineTable.rows[targetRowI].cells[targetCellI];
 
 						/*
 						targetedTD.click();
@@ -2709,7 +2741,8 @@ function createTimeMenu(ROWorCOL) {
 						var lizInput = this.querySelector('input');
 						var targetRowI = lizInput.getAttribute('targetRowIndex');
 						var targetCellI = lizInput.getAttribute('targetCellIndex');
-						var targetedTD = storyLineTableTHead.rows[targetRowI].cells[targetCellI];
+//						var targetedTD = storyLineTableTHead.rows[targetRowI].cells[targetCellI];
+						var targetedTD = storyLineTable.rows[targetRowI].cells[targetCellI];
 
 						/*GET COL-X CLASSES AND ACT*********************/
 						/***********************************************/
@@ -2745,7 +2778,8 @@ function createTimeMenu(ROWorCOL) {
 						var lizInput = this.querySelector('input');
 						var targetRowI = lizInput.getAttribute('targetRowIndex');
 						var targetCellI = lizInput.getAttribute('targetCellIndex');
-						var targetedTD = storyLineTableTHead.rows[targetRowI].cells[targetCellI];
+//						var targetedTD = storyLineTableTHead.rows[targetRowI].cells[targetCellI];
+						var targetedTD = storyLineTable.rows[targetRowI].cells[targetCellI];
 
 						/*GET COL-X CLASSES AND ACT*********************/
 						/***********************************************/
@@ -2782,6 +2816,7 @@ function createTimeMenu(ROWorCOL) {
 		}
 	}
 }
+
 /******************************************************************************************/
 /******************************************************************************************/
 
@@ -2826,7 +2861,6 @@ function locationsMenuGenerate(LX) {
 
 	LI4location.addEventListener('mouseenter', function () {
 		var location2searchFor = this.id.slice(9);
-		//		console.log(location2searchFor);
 		var allTargetedTD = storyLineTable.querySelectorAll(`[location="` + location2searchFor + `"]`);
 		allTargetedTD.forEach(function (itm) {
 			itm.style.backgroundColor = 'rgba(255, 231, 0, 0.56)';
@@ -2886,14 +2920,10 @@ function createRegionAttribute() {
 			}
 		}
 		if (doesLocationExist == 'no') {
-			console.log('NO-formerAssignedLocation is ' + formerAssignedLocation);
-			console.log(document.getElementById('location_' + formerAssignedLocation.toLowerCase()));
 			var indexOfLocation2Remove = locationsArray.indexOf(formerAssignedLocation.toLowerCase());
-			console.log(indexOfLocation2Remove);
 			locationsArray.splice(indexOfLocation2Remove, 1);
 			document.getElementById('location_' + formerAssignedLocation.toLowerCase()).remove();
 			document.getElementById('locopt_' + formerAssignedLocation.toLowerCase()).remove();
-			console.log(locationsArray);
 		}
 
 	}
@@ -2926,7 +2956,7 @@ function createRegionAttribute() {
 
 		analyzeTable();
 	}
-		connectAllDraggableDivsWithSVGLines();
+	connectAllDraggableDivsWithSVGLines();
 }
 /******************************************************************************************/
 /******************************************************************************************/
@@ -2966,8 +2996,7 @@ function timeLinesMenu() {
 		}
 		rowsNameLLowerCaseArray.push(rowzRowName.toLowerCase())
 	}
-
-	//	console.log(timeLinesMenuList.childElementCount);
+	
 	removeAllChildNodesOf(timeLinesMenuList);
 	rowNamesArray.forEach(function (RN) {
 
@@ -3142,7 +3171,6 @@ function generateDisconnectFromDropdown() {
 
 		//loop through the generated array and append options
 		for (i = 0; i < connectFromArray.length; i++) {
-			//			console.log(connectFromArray[i]);
 			var disConnectFromOption = document.createElement('OPTION');
 			disConnectFromOption.text = connectFromArray[i];
 			divToDisConnect4rmOptions.append(disConnectFromOption);
@@ -3156,14 +3184,11 @@ function disConnectFrom() {
 		var node1;
 
 		var selectedClass2DisConnect4rm = divToDisConnectFrom.value;
-		console.log(selectedClass2DisConnect4rm);
 
 		if (clickedDIV.getAttribute('connectFrom')) {
-			console.log('i2remove');
 			if (connectFromArray.indexOf(selectedClass2DisConnect4rm) != -1) {
 				//remove the class from the connectFromArray
 				var i2remove = connectFromArray.indexOf(selectedClass2DisConnect4rm);
-				console.log(i2remove);
 				connectFromArray.splice(i2remove, 1);
 				//convert the array to a string to replace the former value of the the connectFrom attribute of the selected div
 				var newConnectFrom = connectFromArray.join(", ");
@@ -3233,7 +3258,6 @@ function generateDisconnectToDropdown() {
 
 		//loop through the generated array and append options
 		for (i = 0; i < connectToArray.length; i++) {
-			//			console.log(connectFromArray[i]);
 			var disConnectToOption = document.createElement('OPTION');
 			disConnectToOption.text = connectToArray[i];
 			divToDisConnect2Options.append(disConnectToOption);
@@ -3247,14 +3271,11 @@ function disConnectTo() {
 		var node1;
 
 		var selectedClass2DisConnect2 = divToDisConnectTo.value;
-		console.log(selectedClass2DisConnect2);
 
 		if (clickedDIV.getAttribute('connectTo')) {
-			console.log('i2remove');
 			if (connectToArray.indexOf(selectedClass2DisConnect2) != -1) {
 				//remove the class from the connectFromArray
 				var i2remove = connectToArray.indexOf(selectedClass2DisConnect2);
-				console.log(i2remove);
 				connectToArray.splice(i2remove, 1);
 				//convert the array to a string to replace the former value of the the connectFrom attribute of the selected div
 				var newConnectTo = connectToArray.join(", ");
