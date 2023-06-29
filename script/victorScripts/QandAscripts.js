@@ -599,27 +599,6 @@ function showAllQuestionsWithAnswers() {
     CorrectedAnswersSection.style.display = 'grid';
     resultSound.play();
 }
-// redoQuiz.addEventListener('click', redoQuizFunc);
-// function redoQuizFunc() {
-//     document.querySelectorAll('li').forEach(element => {
-//         element.removeAttribute('style');
-//     });
-//     document.querySelectorAll('.QandA-Board>ol>li').forEach((element,i) => {
-//         if(i>0){
-//             element.style.display = 'none'
-//             questionIndex();
-//         }
-//     });
-//     document.querySelectorAll('.explainButton, .imgSizeRight, .imgSizeWrong').forEach(element => {
-//         element.remove();
-//     });
-//     document.querySelectorAll('[availablechances]').forEach(element => {
-//         element.setAttribute('availablechances', element.getAttribute('maxchances'));
-//         element.removeAttribute('confirmed');
-//     });
-//     resultSection.style.display = 'none';
-//     CorrectedAnswersSection.style.display = 'none';
-// }
 
 //PAGE PRELOAD
 setTimeout(function() {
